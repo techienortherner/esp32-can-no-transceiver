@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="440" viewBox="0 0 700 440" role="img" aria-label="CANH goes through a diode and 15 ohms to GPIO27, and through 4.7k to GPIO32. GPIO26 joins GPIO32 through 3.3k. GPIO27 has 10k to ground. CANL goes straight to ESP32 ground." font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="500" fill="#fff">
+<rect width="700" height="440" fill="#1b3fb5"/><defs>
+<g id="r"><rect x="-35" y="-10" width="70" height="20" rx="8" fill="#e6cfa0"/><rect x="24" y="-10" width="5" height="20" fill="#b8892b"/></g>
+</defs>
+<g fill="none" stroke-width="4" stroke-linejoin="round">
+<path d="M62 260H165M110 260V150H400" stroke="#ffd53d"/>
+<path d="M62 390H545" stroke="#5fe08a"/>
+<path d="M165 260H545M455 260V390M400 150H545M400 150V65H545" stroke="#fff"/>
+<path d="M165 260H110M110 150H215" stroke="#ffd53d"/>
+</g>
+<g><circle cx="110" cy="260" r="7" fill="#ffd53d"/><circle cx="400" cy="150" r="7"/><circle cx="455" cy="260" r="7"/><circle cx="455" cy="390" r="7" fill="#5fe08a"/></g>
+<circle cx="55" cy="260" r="9" fill="#1b3fb5" stroke="#ffd53d" stroke-width="4"/><circle cx="55" cy="390" r="9" fill="#1b3fb5" stroke="#5fe08a" stroke-width="4"/>
+<g font-size="20" font-weight="600"><text x="28" y="238">CANH</text><text x="28" y="368">CANL</text></g>
+<!-- parts, drawn as they look -->
+<g transform="translate(200 260)"><rect x="-28" y="-10" width="56" height="20" rx="8" fill="#e8743b"/><rect x="-20" y="-10" width="9" height="20" fill="#111"/></g>
+<g text-anchor="middle"><text x="200" y="234">1N4148 diode</text><text x="200" y="296">stripe toward CANH</text>
+<use href="#r" x="340" y="260"/><g transform="translate(340 260)"><rect x="-25" y="-10" width="6" height="20" fill="#7a3e12"/><rect x="-13" y="-10" width="6" height="20" fill="#1f8a3b"/><rect x="-1" y="-10" width="6" height="20" fill="#111"/></g><text x="340" y="238">15 Ω</text>
+<use href="#r" x="255" y="150"/><g transform="translate(255 150)"><rect x="-25" y="-10" width="6" height="20" fill="#f2c200"/><rect x="-13" y="-10" width="6" height="20" fill="#7b3fc4"/><rect x="-1" y="-10" width="6" height="20" fill="#d02020"/></g><text x="255" y="128">4.7k</text>
+<use href="#r" x="472" y="65"/><g transform="translate(472 65)"><rect x="-25" y="-10" width="6" height="20" fill="#f07800"/><rect x="-13" y="-10" width="6" height="20" fill="#f07800"/><rect x="-1" y="-10" width="6" height="20" fill="#d02020"/></g><text x="472" y="43">3.3k</text></g>
+<g transform="translate(455 325) rotate(90)"><use href="#r"/><rect x="-25" y="-10" width="6" height="20" fill="#7a3e12"/><rect x="-13" y="-10" width="6" height="20" fill="#111"/><rect x="-1" y="-10" width="6" height="20" fill="#f07800"/></g><text x="432" y="331" text-anchor="end">10k</text>
+<!-- ESP32 -->
+<rect x="545" y="25" width="135" height="395" rx="8" fill="#0b1230"/>
+<g fill="#e9c46a"><rect x="539" y="58" width="14" height="14"/><rect x="539" y="143" width="14" height="14"/><rect x="539" y="253" width="14" height="14"/><rect x="539" y="383" width="14" height="14"/></g>
+<g font-size="18" font-weight="600"><text x="562" y="71">GPIO26</text><text x="562" y="156">GPIO32</text><text x="562" y="266">GPIO27</text><text x="562" y="396">GND</text></g>
+<g font-size="14"><text x="562" y="90">sets trip point</text><text x="562" y="175">receive</text><text x="562" y="285">send</text><text x="562" y="325" font-size="18" font-weight="600">ESP32</text><text x="562" y="344">isolated supply</text></g>
+</svg>
