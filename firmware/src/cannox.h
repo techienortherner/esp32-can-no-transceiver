@@ -21,6 +21,9 @@ int cannox_calibrate(void);
 // Installs and starts the TWAI driver at 125, 250, 500 or 1000 kbit/s. After this use the normal twai_*() calls.
 esp_err_t cannox_start(int kbit, twai_mode_t mode);
 void cannox_stop(void);
+// Call from the task that runs CAN, after cannox_start(); then call esp_task_wdt_reset() in its loop at least once a second.
+// Any crash or hang now ends in a reset, and a TX pin stuck high is let go within about 10 ms. In reset the 10k holds the bus free.
+void cannox_guard(void);
 
 #ifndef VIRTUAL_ESP32
 void cannox_set_dac(int code);

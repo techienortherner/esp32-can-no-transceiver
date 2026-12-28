@@ -8,7 +8,7 @@ One diode, a few resistors, and the ESP32's own CAN controller.
 4000 came back intact. **It has not been connected to another CAN node yet**, so acknowledging, arbitration and hearing a normal
 transceiver are only proven in simulation. If you try it, please open an issue with what happened, good or bad.
 
-> **For the bench.** There is no surge, ESD or miswiring protection, and a crashed ESP32 can hold the whole bus. Don't put it on a
+> **For the bench.** There is no surge, ESD or miswiring protection. Don't put it on a
 > vehicle or machine that anyone relies on. A real transceiver costs about a dollar and is better in every way except this one.
 
 ## How it works
@@ -53,8 +53,23 @@ Or flash a ready-made file from the [releases](../../releases) page: `esptool --
 **Connect the bus and its 120 Ω before powering up, or press EN afterwards.** Calibration happens once, at start-up, through those parts.
 
 The example sends `18FFA080` twice a second at 250k, prints what it hears, and answers `18EF80F9` on `18EFF980` with every bit flipped.
-To use it in your own project take `cannox.c`, `cannox.h` and `calib.h`: call `cannox_init()`, `cannox_calibrate()`, `cannox_start()`,
-then the normal `twai_transmit()` and `twai_receive()`.
+To use it in your own project take `cannox.c`, `cannox.h` and `calib.h`: call `cannox_init()`, `cannox_calibrate()`, `cannox_start()`
+and `cannox_guard()`, then the normal `twai_transmit()` and `twai_receive()`.
+
+## If it crashes
+
+A stuck sender would block everyone else, so `cannox_guard()` makes every failure end in a reset. In reset the pin floats and the 10k holds
+the bus free, so don't leave that resistor out. Measured on the board by crashing it on purpose:
+
+| Failure | Chip resets after | Back on the bus after |
+|---|---|---|
+| `abort()` | about 0.1 s | 0.5 s |
+| CAN task hangs | 1.0 s | 1.5 s |
+| Hang with interrupts off | 0.5 s | 1.0 s |
+| Software leaves the TX pin high | let go within about 10 ms | 0.5 s |
+
+The CAN controller is separate hardware, so a crashed program does not by itself hold the bus. What software cannot fix is a pin that has
+failed inside the chip. A series capacitor was tried in simulation and rejected: it weakens the signal too much.
 
 ## If it doesn't work
 

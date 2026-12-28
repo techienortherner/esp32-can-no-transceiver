@@ -3,6 +3,7 @@
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_task_wdt.h"
 #include "cannox.h"
 
 #define KBIT 250
@@ -17,10 +18,12 @@ void app_main(void)
     for (;;) vTaskDelay(1000);
 #endif
     ESP_ERROR_CHECK(cannox_start(KBIT, TWAI_MODE_NORMAL));
+    cannox_guard();
     printf("CAN up %dk\n", KBIT);
     uint32_t n = 0;
     TickType_t last = xTaskGetTickCount();
     for (;;) {
+        esp_task_wdt_reset();
         twai_message_t m = {0};      // twai_receive() leaves ss/self unset: garbage there turns the echo into a self-test frame
         if (twai_receive(&m, pdMS_TO_TICKS(20)) == ESP_OK) {
             printf("RX %08lX [%d]", (unsigned long)m.identifier, m.data_length_code);

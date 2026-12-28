@@ -3,6 +3,9 @@
 #include "calib.h"
 #include "esp_rom_gpio.h"
 #include "esp_rom_sys.h"
+#include "esp_system.h"
+#include "esp_task_wdt.h"
+#include "esp_timer.h"
 #include "soc/gpio_sig_map.h"
 #ifndef VIRTUAL_ESP32
 #include "driver/dac_oneshot.h"
@@ -50,7 +53,7 @@ static void tx_idle(void)
 #endif
     gpio_set_level(PIN_TX, 0);                                   // low = recessive; set before the pin becomes an output
     gpio_set_pull_mode(PIN_TX, GPIO_FLOATING);
-    gpio_set_direction(PIN_TX, GPIO_MODE_OUTPUT);
+    gpio_set_direction(PIN_TX, GPIO_MODE_INPUT_OUTPUT);          // input too, so the guard can see the pin
     gpio_set_drive_capability(PIN_TX, GPIO_DRIVE_CAP_3);
 }
 
@@ -119,4 +122,26 @@ void cannox_stop(void)
     twai_driver_uninstall();
     gpio_reset_pin(PIN_TX);
     tx_idle();
+}
+
+// CAN never has more than 12 dominant bits in a row (96 us at 125k). This looks at our own TX pin, which the diode shields from other
+// nodes, so high for 150 us without a break means it is stuck.
+static void stuck_check(void *arg)
+{
+    for (int i = 0; i < 150; i++) { if (!gpio_get_level(PIN_TX)) return; esp_rom_delay_us(1); }
+    gpio_reset_pin(PIN_TX);                                      // disconnects it from the CAN controller as well
+    tx_idle();
+    esp_rom_printf("TX pin was stuck high: released, restarting\n");
+    esp_restart();
+}
+void cannox_guard(void)
+{
+    // ESP-IDF's task watchdog only prints a warning by default. Make it reset the chip, and watch both cores and this task.
+    esp_task_wdt_config_t w = {.timeout_ms = 1000, .idle_core_mask = 3, .trigger_panic = true};
+    ESP_ERROR_CHECK(esp_task_wdt_reconfigure(&w));
+    ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
+    esp_timer_handle_t t;
+    esp_timer_create_args_t a = {.callback = stuck_check, .name = "can_stuck"};
+    ESP_ERROR_CHECK(esp_timer_create(&a, &t));
+    ESP_ERROR_CHECK(esp_timer_start_periodic(t, 10000));
 }
