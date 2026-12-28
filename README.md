@@ -38,6 +38,9 @@ can no longer tell a recessive bus from a dominant one. `python3 sim/sim.py` sho
 | 3.3k | GPIO26 to GPIO32 | orange orange red |
 | 120 Ω at each end of the bus | CANH to CANL | brown red brown |
 
+Make the 120 Ω removable. Most real buses already have both of theirs (about 60 Ω between the wires with everything off), and a third one
+weakens everybody's signal.
+
 CANL goes straight to the ESP32's GND. A 1N4007 passes in simulation but turns off slowly and overloads the pin a little.
 
 ## Build and flash
@@ -53,8 +56,22 @@ Or flash a ready-made file from the [releases](../../releases) page: `esptool --
 **Connect the bus and its 120 Ω before powering up, or press EN afterwards.** Calibration happens once, at start-up, through those parts.
 
 The example sends `18FFA080` twice a second at 250k, prints what it hears, and answers `18EF80F9` on `18EFF980` with every bit flipped.
-To use it in your own project take `cannox.c`, `cannox.h` and `calib.h`: call `cannox_init()`, `cannox_calibrate()`, `cannox_start()`
-and `cannox_guard()`, then the normal `twai_transmit()` and `twai_receive()`.
+### In your own project
+
+Take `cannox.c`, `cannox.h` and `calib.h`:
+
+```c
+cannox_init();                                    // first thing: holds the bus free
+while (cannox_calibrate() < 0) vTaskDelay(100);   // bus and its 120 ohm already connected
+cannox_start(250, TWAI_MODE_NORMAL);              // or TWAI_MODE_LISTEN_ONLY: never sends or acknowledges
+cannox_guard();                                   // see "If it crashes"
+for (;;) {
+    esp_task_wdt_reset();                         // at least once a second, or the guard resets the chip
+    // twai_receive(), twai_transmit() as usual
+}
+```
+
+Listen-only mode is the driver's own and has not been tried on this circuit yet.
 
 ## If it crashes
 
@@ -86,13 +103,15 @@ Look at the resistor bands first. The first board had a 10 Ω where the 10k goes
 | `CAL FAILED -1` | GPIO32 never goes high: check the 3.3k and the DAC pin |
 | `CAL FAILED -2` | Bus stuck dominant, or CANH and CANL swapped |
 | `bus-off, recovering` | It keeps reading back something other than what it sent: a shorted bus, a wrong speed on another node, or a stale calibration |
+| Restarts about once a second | `cannox_guard()` is on and nothing calls `esp_task_wdt_reset()` |
 | `CAN up` and then silence | Normal until another node sends something. With nobody to acknowledge, it just keeps retrying |
 
 A program that probes serial ports (some OBD tools, ModemManager) can reset the board every time it opens the port.
 
 ## Measured
 
-One board, 1N4148, one 120 Ω, powered over USB with nothing else grounded to the bus:
+One board, 1N4148, one 120 Ω, powered over USB with nothing else grounded to the bus. The 4000-frame test was repeated after the parts
+were set in hot glue, with the same result:
 
 | | Designed | Measured |
 |---|---|---|
@@ -108,6 +127,7 @@ ends decode them.
 
     python3 sim/check.py            # pass/fail, under a minute
     python3 sim/corners.py A 2      # worst cases (B: shared ground with a lifting diode, N: must-fail)
+                                    # A gives 15/17: heavy leakage and an out-of-reach threshold are meant to fail
     python3 sim/diodes.py
 
 - Passes at 1 Mbit with a weak node, a 30 Ω pin, a 3.0 V supply and 4 Vpp of 1 MHz ground noise together.

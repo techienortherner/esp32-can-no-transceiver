@@ -8,10 +8,8 @@
 #define PIN_TX   GPIO_NUM_27
 #define PIN_RX   GPIO_NUM_32      // must be an ADC1 pin: the wiring report measures it
 #define RX_ADC1  4                // ADC1 channel of PIN_RX
-#define PIN_DAC  GPIO_NUM_26      // or GPIO_NUM_25 with DAC_CHAN_0 and ADC2 channel 8
+#define PIN_DAC  GPIO_NUM_26      // or GPIO_NUM_25 with DAC_CHAN_0
 #define DAC_CH   DAC_CHAN_1
-#define DAC_ADC2 9
-#define TX_ADC2  7                // ADC2 channel of PIN_TX
 #define PIN_PARK GPIO_NUM_4       // leave unconnected, see cannox_start()
 
 // Holds the bus recessive. Call first thing.
